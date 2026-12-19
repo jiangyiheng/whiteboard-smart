@@ -1,13 +1,5 @@
-// import StudentManager.java // how do I import this?
+import StudentManager // how do I import this vis-a-vis the package declaration if at all?
 
-public class SMaRT{
-
-    public SMaRT(){
-        // Todo
-    }
-
-    public static void main(String[] args){
-        StudentManager manager = new StudentManager();
-        manager();
-    }
-}
+public static void main(String[] args){
+    StudentManager manager = new StudentManager();
+    //manager();
