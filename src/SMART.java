@@ -84,13 +84,14 @@ public class SMART{
     private void exec(String aCommand){
         switch (aCommand) {
             case ""     -> {}
-            case "ADD"  -> this.display("[TODO] Add student");
-            case "LIST" -> this.display("[TODO] List students");
-            case "FIND" -> this.display("[TODO] Find student");
-            case "EDIT" -> this.display("[TODO] Edit student");
-            case "DEL"  -> this.display("[TODO] Delete student");
-            case "CALC" -> this.display("[TODO] Calculate tuition");
-            case "HELP", "?" -> this.display(this.menuStrings);
+            case "HELP", "?"    -> this.display(this.menuStrings);
+            case "ADD"          -> this.display("[TODO] Add student");
+            case "LIST","LS"    -> this.display("[TODO] List students");
+            case "FIND","SEARCH"-> this.display("[TODO] Find student");
+            case "EDIT","MODIFY"-> this.display("[TODO] Edit student");
+            case "DEL","DELETE" -> this.display("[TODO] Delete student");
+            case "CALC","CALCULATE" -> this.display("[TODO] Calculate tuition");
+            case "MAINTENANCE"      -> this.display("[TODO] Maintenance mode");
             case "EXIT","QUIT","SHUTDOWN" -> {
                 this.display("Exiting SMaRT...");
                 this.isRunning = false;
