@@ -2,73 +2,61 @@ import java.util.*;
 
 public class Student{
     // basic personal information
-    private final UUID UID; // for system internal use only, PK in database
-    private String StudentID; // 10-digit student ID number (9 digit number, last digit checksum)
+    private final UUID UID; // for system internal use only, e.g. used as PK in database.
+    private String studentID; // 10-digit student ID number (9 digit number, last digit checksum)
 
-    private String FirstName;  // e.g. Yau Shing
-    private String MiddleName; // e.g. Peter
-    private String LastName;   // e.g. YIP
-    private String ChineseName; // e.g. "業有成"
+    private String firstName;   // e.g. Yau Shing
+    private String middleName;  // e.g. Peter
+    private String lastName;    // e.g. YIP
+    private String chineseName; // e.g. "業有成"
     // private List ChineseCommercialCode; // e.g. ["2814","2589","2052"], or empty for non-Chinese student.
 
-    private String Gender; // "M", "F", "X"
-    private Date DateOfBirth; // use LocalDate? what's the difference?
+    private String gender; // "M", "F", "X"
+    private Date dateOfBirth; // use LocalDate? what's the difference?
 
-    private boolean isVerified = false;
-    private enum IDTypes { PASSPORT, HKID, EEP };
-    private IDTypes idType;
-    private String IDNumber;
-
-    // school related info
-    private boolean isActiveStudent = false;
-    private enum ADMISSIONS { UNDERGRADUATE, GRADUATE };
-    private ADMISSIONS Admission;
-    private enum PROGRAMMES { HUMANITIES, SCIENCES, BUSINESS };
-    private PROGRAMMES Programme;
-    private enum ATTENDANCES { FULLTIME, PARTTIME };
-    private ATTENDANCES Attendance;
-
-
-    public Student(String aFirst, String aLast, String aMiddle) {
+    // school - administrative info
+    private boolean isNonLocalStudent;
+    
+    private static final String[] ADDMISSION_TYPES = { "UNDERGRADUATE", "GRADUATE" };
+    private String admission;
+    
+    // private enum PROGRAMMES { HUMANITIES, SCIENCES, BUSINESS };
+    private static final String[] PROGRAMME_TYPES = { "HUMANITIES", "SCIENCES", "BUSINESS" };
+    private String programme;
+    
+    // school - tuition info
+    private int credits;
+    
+    // e.g. 56850 ÷ 5 ÷ 3  = HK$3790.0 per credit
+    public static final double GRADUATE_TUITION_PER_CREDIT = 3790.0;
+    public static final double GRADUATE_CREDITS = 33.0;
+    // e.g. 128820 ÷ 120 ≈ HK$1,073.5 per credit
+    public static final double UNDERGRAD_TUITION_PER_CREDIT = 1073.5;
+    public static final double UNDERGRAD_CREDITS = 120.0;
+    
+    // sample constructor with bareminimum personal information
+    public Student(String aLast, String aMiddle, String aFirst) {
         this.UID = UUID.randomUUID();
-        this.FirstName = aFirst;
-        this.LastName = aLast;
-        this.MiddleName = aMiddle;
+        this.firstName = aFirst;
+        this.lastName = aLast;
+        this.middleName = aMiddle;
     }
-
-    public Student(String aFirst, String aLast, String aMiddle, String aCN){
+    
+    public Student(String aLast, String aMiddle, String aFirst, 
+            String aId, int aAdmission, int aProgramme){
         this.UID = UUID.randomUUID();
-        this.FirstName = aFirst;
-        this.LastName = aLast;
-        if (aCN != null) {
-            this.ChineseName = aCN; 
-            //this.ChineseCommercialCode = getChineseCommercialCode(aCN);
-        }
-    }
-
-    public boolean UpdateIdentityDocument(IDTypes aType, String aNum){
-        try {
-            this.idType = aType;
-            this.IDNumber = aNum;
-
-            if (this.isVerified) {
-                System.out.println("Identity document updated.");
-            }
-            else {
-                this.isVerified = true;
-                System.out.println("Identity document added.");
-            }
-
-            return true;
-        } catch (Exception e) {
-            throw e;
-        }
+        this.firstName = aFirst;
+        this.lastName = aLast;
+        this.middleName = aMiddle;
+        this.studentID = aId;
+        this.admission = ADDMISSION_TYPES[aAdmission];
+        this.programme = PROGRAMME_TYPES[aProgramme];
     }
 
     @Override
     public String toString(){
-        String info = "Student(" + this.LastName + ", " + this.FirstName + ")";
-        return info;
+        String digest = "Student(" + this.lastName + ", " + this.firstName + ")";
+        return digest;
     }
 
 //     public List<String> getChineseCommercialCode(String aCN){
