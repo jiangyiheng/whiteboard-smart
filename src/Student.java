@@ -27,10 +27,10 @@ public class Student{
     // school - tuition info
     private int credits;
     
-    // e.g. 56850 ÷ 5 ÷ 3  = HK$3790.0 per credit
+    // e.g. 56850  ÷  15 = HK$ 3790.0 per credit
     public static final double GRADUATE_TUITION_PER_CREDIT = 3790.0;
     public static final double GRADUATE_CREDITS = 33.0;
-    // e.g. 128820 ÷ 120 ≈ HK$1,073.5 per credit
+    // e.g. 128820 ÷ 120 ≈ HK$ 1073.5 per credit
     public static final double UNDERGRAD_TUITION_PER_CREDIT = 1073.5;
     public static final double UNDERGRAD_CREDITS = 120.0;
     

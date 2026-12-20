@@ -1,9 +1,8 @@
-import java.time.*;
-import java.time.format.DateTimeFormatter;
-import java.util.Scanner;
-// for Chinese character in scanner.
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 public class SMART{
 
@@ -55,8 +54,8 @@ public class SMART{
     }
 
     private void display(String[] aStringArray){
-        for (String line : aStringArray){
-            System.out.println(line);
+        for (String string : aStringArray){
+            System.out.println(string);
         }
     }
 
@@ -65,8 +64,8 @@ public class SMART{
     }
 
     private void displayInline(String[] aStringArray){
-        for (String line : aStringArray){
-            System.out.print(line);
+        for (String string : aStringArray){
+            System.out.print(string);
         }
     }
 
@@ -104,24 +103,18 @@ public class SMART{
             // business related commands
             case "" -> useNewline = false;
             case "ADD","CREATE" -> this.add();
-            case "CALCULATE","CALC"         -> this.display("[TODO] Calculate tuition");
+            case "CALCULATE","CALC" -> this.display("[TODO] Calculate tuition");
             case "DELETE","DEL","REMOVE"    -> this.display("[TODO] Delete student");
             case "EDIT","MODIFY","UPDATE"   -> this.display("[TODO] Edit student");
-            case "FIND","SEARCH","WHOIS"    -> this.display("[TODO] Find student");
-            case "LIST","LS"    -> this.display("[TODO] List students");
+            case "FIND","SEARCH","WHOIS"    -> this.find();
+            case "LIST","LS"    -> this.list();
 
             // other commands
-            
-            case "CLS", "CLEAR" -> {
-                System.out.print("\033[H\033[2J"); // TODO: fix - broken on Windows 10
-                System.out.flush();
-                this.display(this.menuStrings);
-            } 
             case "DATE"         -> this.display(now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
             case "DATETIME"     -> this.display(now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
             case "TIME","NOW"   -> this.display(now.format(DateTimeFormatter.ofPattern("HH:mm:ss")));
             case "HELP", "?"    -> this.display(this.menuStrings);
-            case "MAINTENANCE"  -> this.display("[TODO] Maintenance mode");
+            //case "MAINTENANCE"  -> this.display("[TODO] Maintenance mode");
             case "TEST"         -> this.display("[OK] SYSTEM RESPONSIVE.");
             case "VERSION","VER"-> this.display("[TODO] Version info");
             case "EXIT","QUIT","SHUTDOWN" -> {
@@ -137,6 +130,8 @@ public class SMART{
     }
     
     private boolean add(){
+        
+        this.display("Supply name and enrollment information: ");
         
         boolean isNameConfirmed = false;
         boolean isEnrollmentConfimred = false;
@@ -203,27 +198,9 @@ public class SMART{
                 _studentID = scanner.nextLine().trim();
             }
             
-            this.display("Admission   : ");
-            this.display("  0: Undergraduate");
-            this.display("  1: Graduate");
-            while (true) {
-                String input = scanner.nextLine().trim();
-                if ("0".equals(input)) { _admissionType = 0; break; }
-                if ("1".equals(input)) { _admissionType = 1; break; }
-                this.display("[ERROR] Invalid admission type. Try again.");
-            }
+            _admissionType = promptAdmission();
 
-            this.display("Programme   : ");
-            this.display("  0: HUMANITIES");
-            this.display("  1: SCIENCES");
-            this.display("  2: BUSINESS");
-            while (true) {
-                String input = scanner.nextLine().trim();
-                if ("0".equals(input)) { _programmeType = 0; break; }
-                if ("1".equals(input)) { _programmeType = 1; break; }
-                if ("2".equals(input)) { _programmeType = 2; break; }
-                this.display("[ERROR] Invalid programme type. Try again.");
-            }
+            _programmeType = promptProgramme();
 
             // preview enrollment
             previewEnrollment = _studentID + ", " 
@@ -243,6 +220,8 @@ public class SMART{
             }
         }
         
+        this.newLine(1);
+        
         try {
             // add student
             Student student = new Student(lastName,middleName,firstName,
@@ -259,7 +238,72 @@ public class SMART{
             return false;
         }
     }
-    
+
+    private String promptStudentID() {
+        this.newLine(1);
+        this.displayInline("Student ID  : ");
+        while (true) {
+            String input = scanner.nextLine().trim();
+            if (input.length() == 10) {
+                return input;
+            }
+            this.display("[ERROR] Invalid Student ID format. Please try again.");
+        }
+    }
+
+    private int promptAdmission() {
+        this.newLine(1);
+        this.display("Admission   : ");
+        this.display("  0: Undergraduate");
+        this.display("  1: Graduate");
+        this.displayInline("Choice (0~1): ");
+        while (true) {
+            String input = scanner.nextLine().trim();
+            if ("0".equals(input)) { return 0; }
+            if ("1".equals(input)) { return 1; }
+            this.display("[ERROR] Invalid admission type. Please try again.");
+        }
+    }
+
+    private int promptProgramme() {
+        this.newLine(1);
+        this.display("Programme   : ");
+        this.display("  0: HUMANITIES");
+        this.display("  1: SCIENCES");
+        this.display("  2: BUSINESS");
+        this.displayInline("Choice (0~2): ");
+        while (true) {
+            String input = scanner.nextLine().trim();
+            if ("0".equals(input)) { return 0; }
+            if ("1".equals(input)) { return 1; }
+            if ("2".equals(input)) { return 2; }
+            this.display("[ERROR] Invalid programme type. Please try again.");
+        }
+    }
+
+    private Student find(){
+        String studentID = promptStudentID();
+        if (manager.getExistenceByID(studentID)) {
+            return this.find(studentID);
+        } else {
+            this.display("[ERROR] Student ID does not exist. Please Please try again.");
+        }
+        return null;
+    }
+
+    private Student find(String aID) {
+        Student student = manager.getStudentByID(aID);
+        return student;
+    }
+
+    private boolean edit() {
+        throw new UnsupportedOperationException("Not implemented yet.");
+    }
+
+    private List<Student> list() {
+        return manager.getAllStudents();
+    }
+
     public static void main(String[] args){
         //System.out.println(System.getProperty("file.encoding"));
         SMART smart = new SMART();
