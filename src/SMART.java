@@ -52,7 +52,13 @@ public class SMART{
             System.out.println();
         }
     }
-
+    
+    private void display(List<String> aArrayStrings){
+        for (String string : aArrayStrings){
+            System.out.println(string);
+        }
+    }
+    
     private void display(String[] aStringArray){
         for (String string : aStringArray){
             System.out.println(string);
@@ -102,19 +108,18 @@ public class SMART{
         switch (aCommand) {
             // business related commands
             case "" -> useNewline = false;
-            case "ADD","CREATE" -> this.add();
-            case "CALCULATE","CALC" -> this.display("[TODO] Calculate tuition");
-            case "DELETE","DEL","REMOVE"    -> this.display("[TODO] Delete student");
-            case "EDIT","MODIFY","UPDATE"   -> this.display("[TODO] Edit student");
+            case "ADD","CREATE"             -> this.add();
+            case "CALCULATE","CALC"         -> this.calculate();
+            case "DELETE","DEL","REMOVE"    -> this.delete();
+            case "EDIT","MODIFY","UPDATE"   -> this.edit();
             case "FIND","SEARCH","WHOIS"    -> this.find();
-            case "LIST","LS"    -> this.list();
+            case "LIST","LS"                -> this.list();
 
             // other commands
-            case "DATE"         -> this.display(now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            case "DATE","DAY"   -> this.display(now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
             case "DATETIME"     -> this.display(now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
             case "TIME","NOW"   -> this.display(now.format(DateTimeFormatter.ofPattern("HH:mm:ss")));
             case "HELP", "?"    -> this.display(this.menuStrings);
-            //case "MAINTENANCE"  -> this.display("[TODO] Maintenance mode");
             case "TEST"         -> this.display("[OK] SYSTEM RESPONSIVE.");
             case "VERSION","VER"-> this.display("[TODO] Version info");
             case "EXIT","QUIT","SHUTDOWN" -> {
@@ -237,7 +242,7 @@ public class SMART{
             this.display("[ERROR] " + e.getMessage());
             return false;
         }
-    }
+    } // END: add()
 
     private String promptStudentID() {
         this.newLine(1);
@@ -280,15 +285,25 @@ public class SMART{
             this.display("[ERROR] Invalid programme type. Please try again.");
         }
     }
+    
+    private boolean promptDelete() {
+        this.newLine(1);
+        this.displayInline("Type \"DELETE\" to proceed: ");
+        return "DELETE".equals(scanner.nextLine().trim().toUpperCase());
+    }
+    
+    private String titleCaseConverter(String aString) {
+        throw new UnsupportedOperationException("Not implemented yet.");
+        // e.g. for first/middle name with spaces, convert starting letters to uppercase
+    }
 
-    private Student find(){
+    private void find(){
         String studentID = promptStudentID();
         if (manager.getExistenceByID(studentID)) {
-            return this.find(studentID);
+            this.renderStudent(this.find(studentID));
         } else {
             this.display("[ERROR] Student ID does not exist. Please Please try again.");
         }
-        return null;
     }
 
     private Student find(String aID) {
@@ -296,12 +311,66 @@ public class SMART{
         return student;
     }
 
-    private boolean edit() {
+    private void edit() {
         throw new UnsupportedOperationException("Not implemented yet.");
+        // sub menu options, e.g. 
+        //0. Enrollment status (isActiveStudent), 
+        //1. Change Name, 
+        //2. Change Admission/Programme, 
+        //3. Change Credits.
     }
+    
+    private void calculate() {
+        throw new UnsupportedOperationException("Not implemented yet.");        
+    }
+    
+    private void delete() {
+        String studentID = promptStudentID();
+        delete(studentID);
+    }
+    
+    private boolean delete(String aID) {
+        if (manager.getExistenceByID(aID)) {
+            if (promptDelete()) {
+                return manager.deleteStudentByID(aID);
+            } else {
+                this.display("Cancelled by user.");
+                return false;
+            }
+        }
+        return false;
+    }
+    
+    private List<String> renderStudent(Student aStudent) {
+        List<String> result = new ArrayList<>();
+        
+        result.add(aStudent.getStudentID() + " | " + aStudent.getFullName());
+        result.add(aStudent.getEnrollmentInfo());
+        result.add("ACTIVE STUDENT STATUS: " + (aStudent.getActiveStatus() ? "YES" : "NO"));
+        
+        return result;
+        
+    } 
 
-    private List<Student> list() {
-        return manager.getAllStudents();
+    private void list() {
+        List<Student> students = manager.getAllStudents();
+        List<String> list = new ArrayList<>();
+        int studentCount;
+        
+        if (!students.isEmpty()) {
+            studentCount = 0;
+            for (Student stu : students) {
+
+                String fullname = stu.getFullName();
+                String studentID = stu.getStudentID();
+
+                list.add(studentID + " | " + fullname);
+            }
+            this.display(list);
+            this.display("Total: " + studentCount + " student(s).");
+        } else {
+            this.display("[ERROR] No student found.");
+        }
     }
 
     public static void main(String[] args){

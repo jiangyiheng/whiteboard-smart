@@ -20,11 +20,15 @@ public class StudentManager{
     }
 
     public Student getStudentByID(String aID) {
-       throw new UnsupportedOperationException("Not implemented yet.");
+        throw new UnsupportedOperationException("Not implemented yet.");
     }
 
     public boolean getExistenceByID(String aID) {
-       throw new UnsupportedOperationException("Not implemented yet.");
+        throw new UnsupportedOperationException("Not implemented yet.");
+    }
+    
+    public boolean deleteStudentByID(String aID) {
+        throw new UnsupportedOperationException("Not implemented yet.");
     }
 
     //TODO: findById, update, delete, calculateTuition, etc.
