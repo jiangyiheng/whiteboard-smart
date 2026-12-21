@@ -27,8 +27,8 @@ public class Student{
     private String programme;
     
     // school - tuition info
-    private int credits;
-    private int credits_completed;
+    private double credits; // not final, because this could change when admission type changes
+    private double completed_credits;
     
     // e.g. 56850  ÷  15 = HK$ 3790.0 per credit
     public static final double GRADUATE_TUITION_PER_CREDIT = 3790.0;
@@ -48,6 +48,7 @@ public class Student{
     public Student(String aLast, String aMiddle, String aFirst, 
             String aId, int aAdmission, int aProgramme){
         this.UID = UUID.randomUUID();
+        this.isActiveStudent = true;
         this.firstName = aFirst;
         this.lastName = aLast;
         this.middleName = aMiddle;
@@ -56,7 +57,7 @@ public class Student{
         this.programme = PROGRAMME_TYPES[aProgramme];
         // deduced/implied
         this.credits = aAdmission == 0 ? (int) UNDERGRAD_CREDITS : (int) GRADUATE_CREDITS;
-        this.credits_completed = -1; // This project assumes that a student, 
+        this.completed_credits = -1; // This project assumes that a student, 
         // on creation, has not completed any credit. Therefore, 
         // this value should only be updated by SMART
         
@@ -64,24 +65,111 @@ public class Student{
     
     public String getFullName() {
         String fullName;
-        fullName = this.lastName + ", " + this.firstName + this.middleName;
+        fullName = (("".equals(this.lastName)) ? (this.lastName + ", ") : "")
+                + this.firstName
+                + (("".equals(this.middleName)) ? (" " + this.middleName) : "");
         return fullName;
     }
     
     public String getStudentID() {
         return this.studentID;
     }
+
+    public boolean setName(String aType, String aValue) {
+        if (("".equals(aType)) 
+                && ("".equals(aValue)) 
+                && (null != aType) 
+                && (null != aValue)) 
+        {
+            switch (aType) {
+                case "F" -> { this.firstName  = aValue; return true;}
+                case "M" -> { this.middleName = aValue; return true;}
+                case "L" -> { this.lastName   = aValue; return true;}
+                default ->  { return false;}
+            }
+        } 
+        else { 
+            return false;
+        }
+    }
     
-    public String getEnrollmentInfo() {
-        String enrollment;
-        enrollment = this.admission + " - " + this.programme;
-        return enrollment;
+    public String getEnrollmentInfo() { // return both Admission and Programme
+        String enrollmentDigest;
+        enrollmentDigest = this.admission + " - " + this.programme;
+        return enrollmentDigest;
+    }
+    
+    public boolean setEnrollmentInfo(String aType, String[] aValues) {
+        if (("".equals(aType)) && (aValues.length > 0)) {
+            switch (aType) {
+                case "A" -> { return this.updateAdmission(aValues); }
+                case "P" -> { return this.updateProgramme(aValues); }
+                default ->  { return false;}
+            }
+        } else { 
+            return false;
+        }
     }
     
     public boolean getActiveStatus() {
         return isActiveStudent;
     }
 
+    public boolean setActiveStatus(boolean aStatus) {
+        if (aStatus) {
+            this.isActiveStudent = aStatus;
+            return true;
+        } else {
+            return false;
+        }
+    }
+        
+    public double getCredits() {
+        return this.credits;
+    }
+    
+    public boolean setCredits() { 
+        if (null == this.admission) {
+            return false;
+        } else switch (this.admission) {
+            case "UNDERGRADUATE" -> {
+                this.credits = UNDERGRAD_CREDITS;
+                return true;
+            }
+            case "GRADUATE" -> {
+                this.credits = GRADUATE_CREDITS;
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
+    public double getCompletedCredits() {
+        return this.completed_credits;
+    }
+    
+    public boolean setCompletedCredits(int aCredits) {
+        if (aCredits > 0) {
+            this.completed_credits = aCredits;
+            return true;
+        } else {
+            return false;
+        }
+    }    
+    
+    public boolean updateAdmission(String[] aValues) {
+        // TODO: split list into two strings each representing admission type and programme type. First update admission & clear programme / credits / completed_credits, then call updateProgramme() to set those values by rules.
+        updateProgramme(aValues);
+        return false;
+    }
+    
+    public boolean updateProgramme(String[] aValues) {
+        // TODO: case switch by single-letter programme code, update this.programme.
+        return false;
+    }
+    
     @Override
     public String toString(){
         String digest = "Student(" + this.lastName + ", " + this.firstName + ")";

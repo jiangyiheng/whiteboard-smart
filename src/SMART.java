@@ -87,18 +87,17 @@ public class SMART{
     }
 
     public void start() {
-
-        try (this.scanner) {
-            this.display(welcomeStrings);
-            this.newLine(1);
-            this.display(menuStrings);
-            this.newLine(1);
-            
-            while (isRunning) {
+        this.display(welcomeStrings);
+        this.newLine(1);
+        this.display(menuStrings);
+        this.newLine(1);
+        
+        while (isRunning) {
+            try {
                 this.exec(this.prompt());
+            } catch (Exception e) {
+                this.display("[ERROR] " + e.getMessage());
             }
-        } catch (Exception e) {
-            this.display("[ERROR] " + e.getMessage());
         }
     }
 
@@ -122,10 +121,11 @@ public class SMART{
             case "HELP", "?"    -> this.display(this.menuStrings);
             case "TEST"         -> this.display("[OK] SYSTEM RESPONSIVE.");
             case "VERSION","VER"-> this.display("[TODO] Version info");
-            case "EXIT","QUIT","SHUTDOWN" -> {
+            case "EXIT","QUIT","SHUTDOWN","BYE","GOODBYE","HALT" -> {
                 this.display(goodbyeStrings);
                 this.isRunning = false;
             }
+            case "WHOAMI"       -> this.display("You are SMaRT host");
             default -> {this.display("[ERROR] UNKNOWN COMMAND: " + aCommand + ".");
                         this.display("Type HELP or ? for command list.");}
         }
@@ -300,7 +300,7 @@ public class SMART{
     private void find(){
         String studentID = promptStudentID();
         if (manager.getExistenceByID(studentID)) {
-            this.renderStudent(this.find(studentID));
+            this.display(this.renderStudent(studentID));
         } else {
             this.display("[ERROR] Student ID does not exist. Please Please try again.");
         }
@@ -340,6 +340,10 @@ public class SMART{
         }
         return false;
     }
+
+    private List<String> renderStudent(String aID) {
+        return renderStudent(find(aID));
+    } 
     
     private List<String> renderStudent(Student aStudent) {
         List<String> result = new ArrayList<>();
@@ -349,7 +353,6 @@ public class SMART{
         result.add("ACTIVE STUDENT STATUS: " + (aStudent.getActiveStatus() ? "YES" : "NO"));
         
         return result;
-        
     } 
 
     private void list() {
@@ -365,6 +368,7 @@ public class SMART{
                 String studentID = stu.getStudentID();
 
                 list.add(studentID + " | " + fullname);
+                studentCount++;
             }
             this.display(list);
             this.display("Total: " + studentCount + " student(s).");
